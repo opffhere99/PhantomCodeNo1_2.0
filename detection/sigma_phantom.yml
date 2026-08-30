@@ -1,0 +1,28 @@
+title: Phantom Lab Agent Activity Detected
+status: experimental
+description: Detects execution of Phantom Lab Agent
+author: PhantomCodeNo1
+date: 2026/08/30
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_powershell:
+        Image|endswith: '\powershell.exe'
+        CommandLine|contains:
+            - 'PHANTOM_C2_KEY_2024'
+            - 'X-Agent-Token'
+            - 'Invoke-WebRequest -Uri'
+    selection_batch:
+        Image|endswith: '\cmd.exe'
+        CommandLine|contains:
+            - 'svchost.bat'
+            - 'attrib +h +s'
+    condition: selection_powershell or selection_batch
+fields:
+    - ComputerName
+    - User
+    - CommandLine
+level: high
+falsepositives:
+    - Legitimate administrative scripts using similar patterns
